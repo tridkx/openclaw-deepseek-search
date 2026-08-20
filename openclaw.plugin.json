@@ -1,0 +1,68 @@
+{
+  "id": "deepseek-search",
+  "name": "DeepSeek Native Search",
+  "description": "DeepSeek-backed web_search provider via the Anthropic-compatible Messages API native web_search tool",
+  "icon": "https://cdn.simpleicons.org/deepseek",
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "deepseek"
+  ],
+  "contracts": {
+    "webSearchProviders": [
+      "deepseek"
+    ]
+  },
+  "providerEndpoints": [
+    {
+      "endpointClass": "deepseek-native",
+      "hosts": [
+        "api.deepseek.com"
+      ]
+    }
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "deepseek",
+        "envVars": [
+          "DEEPSEEK_API_KEY"
+        ]
+      }
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "webSearch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "apiKey": {
+            "type": ["string", "object"],
+            "description": "DeepSeek API key (fallback: DEEPSEEK_API_KEY env var)."
+          },
+          "baseUrl": {
+            "type": "string",
+            "description": "Anthropic-compatible Messages endpoint base URL (default https://api.deepseek.com/anthropic/v1)."
+          },
+          "model": {
+            "type": "string",
+            "description": "Anthropic-format model name (default deepseek-v4-flash)."
+          },
+          "maxTokens": {
+            "type": "number",
+            "description": "Maximum generated tokens for the auxiliary search model call (default 4096)."
+          },
+          "maxUses": {
+            "type": "number",
+            "description": "Maximum native web_search tool uses per request (default 5)."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "openclaw-deepseek-search",
+  "version": "0.1.0",
+  "description": "OpenClaw web search provider backed by DeepSeek's Anthropic-compatible native web_search (web_search_20250305)",
+  "type": "module",
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.7.1",
+      "minGatewayVersion": "2026.7.1"
+    }
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.7.1"
+  },
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "provider.js",
+    "runtime.js",
+    "openclaw.plugin.json",
+    "README.md",
+    "TECH-DESIGN.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tridkx/openclaw-deepseek-search.git"
+  },
+  "keywords": [
+    "openclaw",
+    "plugin",
+    "web-search",
+    "deepseek"
+  ]
+}
