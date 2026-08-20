@@ -115,7 +115,9 @@ anthropic-version: 2023-06-01
 content-type: application/json
 accept: application/json
 redirect: error          // 拒绝重定向，防 SSRF 跳转
+User-Agent: openclaw-deepseek-search/<version>   // 版本取自 package.json，随版本自动更新
 ```
+端点拼接走 `buildEndpoint(baseUrl)`：`baseUrl` 已以 `/messages` 结尾时不重复拼接（防止用户把完整 endpoint 填进 baseUrl 得到 `/messages/messages`）。
 
 **解析** `mapDeepSeekResponse(response)`
 - 取 `response.content[]`
@@ -160,9 +162,11 @@ redirect: error          // 拒绝重定向，防 SSRF 跳转
 ---
 
 ## 5. 凭证解析优先级（代码内 `resolveDeepSeekApiKey`）
-1. scoped 配置：`tools.web.search.deepseek.apiKey`（`readConfiguredSecretString(ds.apiKey, ...)`）
-2. 插件配置：`plugins.entries.deepseek-search.config.webSearch.apiKey`
+1. **插件配置**：`plugins.entries.deepseek-search.config.webSearch.apiKey`（**最高**——`resolveProviderWebSearchPluginConfig` 取出 `webSearch` 对象，`mergeScopedSearchConfig` 合入 `deepseek` 作用域时覆盖同键 scoped 值）
+2. scoped 配置：`tools.web.search.deepseek.apiKey`（`readConfiguredSecretString(ds.apiKey, ...)`）
 3. 进程环境回退：`readProviderEnvValue(["DEEPSEEK_API_KEY"])` → 读 `process.env.DEEPSEEK_API_KEY`
+
+> 维护提示：`ds.apiKey` 是**合并后**的 `deepseek` 作用域值（`{...scoped, ...pluginConfig}`，后者赢）。两处都配时**插件配置优先**，与直觉相反——文档与代码注释须按此真实语义书写。
 
 > 维护提示：key 的**来源命名空间**以**插件 id** 为准（scoped 作用域 `deepseek` + 插件命名空间 `deepseek-search`），别把两者混写成同一层。
 
@@ -185,7 +189,8 @@ redirect: error          // 拒绝重定向，防 SSRF 跳转
 ---
 
 ## 8. 测试方式
-- **单元**：`runtime.js` 导出 `testing`（`citationSnippets`/`mapDeepSeekResponse`/`resolveDeepSeek*`），可对解析函数做纯函数单测。
+- **单元（推荐）**：`npm test` → `test/runtime.test.mjs`。用 `node:module` 的 `registerHooks` 把 `openclaw/plugin-sdk/*` 导入重定向到 `test/mocks/openclaw-sdk.mjs`，**无需安装 openclaw 即可离线运行**（Node ≥ 22.14）。覆盖 `citationSnippets`/`mapDeepSeekResponse`/`buildEndpoint`/`resolveDeepSeek*`/缺 key 错误分支。
+- **可选**：在已安装 openclaw 的环境里，`runtime.js` 的 `testing` 导出（含 `citationSnippets`/`mapDeepSeekResponse`/`buildEndpoint`/`resolveDeepSeek*`）可被测试直接引用。
 - **手工端到端**：
   ```bash
   openclaw agent --agent main --message "Use web_search for <query> and report titles+URLs"

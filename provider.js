@@ -38,7 +38,8 @@ const DeepSeekSearchSchema = {
       type: "string",
       description: "Not supported by DeepSeek native search."
     }
-  }
+  },
+  required: ["query"]
 };
 
 function createDeepSeekWebSearchProvider() {

@@ -18,6 +18,7 @@ import {
 } from "openclaw/plugin-sdk/provider-web-search";
 import { isRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { readProviderJsonObjectResponse } from "openclaw/plugin-sdk/provider-http";
+import packageJson from "./package.json" with { type: "json" };
 
 /**
  * DeepSeek native web search via the Anthropic-compatible Messages API.
@@ -34,9 +35,18 @@ const DEFAULT_MODEL = "deepseek-v4-flash";
 const DEFAULT_API_VERSION = "2023-06-01";
 const DEFAULT_MAX_TOKENS = 4096;
 const DEFAULT_MAX_USES = 5;
+const USER_AGENT = `openclaw-deepseek-search/${packageJson.version}`;
 
 function trimTrailingSlashes(url) {
   return url.replace(/\/+$/, "");
+}
+
+/**
+ * Join the Anthropic-compatible Messages endpoint. Accepts either a bare base
+ * URL or a full `/messages` endpoint and never double-appends the suffix.
+ */
+function buildEndpoint(baseUrl) {
+  return baseUrl.endsWith("/messages") ? baseUrl : `${baseUrl}/messages`;
 }
 
 function resolveDeepSeekConfig(searchConfig) {
@@ -132,7 +142,7 @@ function mapDeepSeekResponse(response) {
 }
 
 function buildRequestPayload({ baseUrl, apiKey, model, query, maxTokens, maxUses, apiVersion, timeoutSeconds, signal }) {
-  const endpoint = `${baseUrl}/messages`;
+  const endpoint = buildEndpoint(baseUrl);
   const body = {
     model,
     max_tokens: maxTokens,
@@ -164,7 +174,7 @@ function buildRequestPayload({ baseUrl, apiKey, model, query, maxTokens, maxUses
           "anthropic-version": apiVersion,
           "Content-Type": "application/json",
           Accept: "application/json",
-          "User-Agent": "openclaw-deepseek-search/0.1.0"
+          "User-Agent": USER_AGENT
         },
         body: JSON.stringify(body)
       }
@@ -270,6 +280,7 @@ async function executeDeepSeekWebSearch(ctx, args, executeContext) {
 }
 
 const testing = {
+  buildEndpoint,
   citationSnippets,
   mapDeepSeekResponse,
   resolveDeepSeekBaseUrl,

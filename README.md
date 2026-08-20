@@ -30,6 +30,7 @@ openclaw-deepseek-search/
 ├── provider.js           # 提供方工厂：id="deepseek" + createTool
 ├── runtime.js            # 核心：调用 DeepSeek Messages API + 解析结果
 ├── openclaw.plugin.json  # manifest：contracts/configSchema/凭证声明
+├── test/                 # 单元测试（mock 掉 openclaw/plugin-sdk，可离线运行）
 └── package.json          # 包定义（id=deepseek-search，ESM，peer openclaw）
 ```
 
@@ -40,7 +41,7 @@ openclaw-deepseek-search/
 ### 1. 打包
 ```bash
 cd /path/to/openclaw-deepseek-search
-npm pack          # 产出 dsh-local-openclaw-deepseek-search-<version>.tgz
+npm pack          # 产出 openclaw-deepseek-search-<version>.tgz（安装时 OpenClaw 自动以 @dsh-local/ 命名空间装入）
 ```
 
 ### 2. 安装到 OpenClaw
@@ -92,8 +93,8 @@ openclaw gateway restart     # 加载/重载插件
 ```
 
 ### 凭证（API key）三种放法，优先级从高到低
-1. `tools.web.search.deepseek.apiKey`（scoped 配置，OpenClaw 的搜索配置面）
-2. `plugins.entries.deepseek-search.config.webSearch.apiKey`（插件配置）
+1. `plugins.entries.deepseek-search.config.webSearch.apiKey`（插件配置，**最高**——运行时经 `mergeScopedSearchConfig` 合入 `deepseek` 作用域，覆盖同键 scoped 值）
+2. `tools.web.search.deepseek.apiKey`（scoped 配置，OpenClaw 的搜索配置面）
 3. **`process.env.DEEPSEEK_API_KEY`**（回退）
 
 > 最省事做法：把 `DEEPSEEK_API_KEY` 放进 `~/.openclaw/openclaw.json` 的 `env` 块（OpenClaw 官方认可的 provider 凭证位置，网关会注入到进程环境）或系统环境变量。本插件回退路径读的就是这个 env。
